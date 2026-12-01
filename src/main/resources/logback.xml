@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <!-- Appenderの定義：ログの出力先を設定 -->
+  <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <!-- ログファイルの出力先を指定 -->
+    <file>logs/batch.log</file>
+    <!-- RollingPolicyの設定：ログファイルのローテーション（切り替え）方法を定義 -->
+    <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+      <!-- ローテーション後のファイル名パターン（日付で区切る） -->
+      <fileNamePattern>logs/batch.%d{yyyy-MM-dd}.log</fileNamePattern>
+      <!-- ログファイルの保持期間（30日間） -->
+      <maxHistory>30</maxHistory>
+    </rollingPolicy>
+    <!-- Encoderの設定：ログのフォーマットを定義 -->
+    <encoder>
+      <!-- ログの出力形式を指定（日時、スレッド名、ログレベル、ロガー名、メッセージ） -->
+      <pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger - %msg%n</pattern>
+    </encoder>
+  </appender>
+
+  <!-- メール送信用Appenderの定義：ERRORレベルのログをメールで送信 -->
+  <appender name="EMAIL" class="ch.qos.logback.classic.net.SMTPAppender">
+    <!-- SMTPサーバーの設定 -->
+    <smtpHost>localhost</smtpHost>
+    <smtpPort>1025</smtpPort>
+    <!-- Mailpitは認証不要のため、username/passwordは設定しない -->
+    <!-- SSL/TLSの使用 -->
+    <SSL>false</SSL>
+    <STARTTLS>false</STARTTLS>
+    <!-- 送信元メールアドレス -->
+    <from>batch-system@example.com</from>
+    <!-- 送信先メールアドレス（複数指定可能） -->
+    <to>admin@example.com</to>
+    <to>operator@example.com</to>
+    <!-- メールの件名 -->
+    <subject>【バッチ処理】エラーが発生しました</subject>
+    <!-- メール送信のトリガー：ERRORレベルのログが発生した場合にメール送信 -->
+    <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+      <level>ERROR</level>
+    </filter>
+    <!-- イベントをトリガーするためのEvaluator: ERRORレベルのログが発生したらメール送信 -->
+    <evaluator class="ch.qos.logback.classic.boolex.OnErrorEvaluator"/>
+    <!-- 非同期送信を無効化: アプリケーション終了前にメールを送信 -->
+    <asynchronousSending>false</asynchronousSending>
+    <!-- メール本文のフォーマット -->
+    <layout class="ch.qos.logback.classic.PatternLayout">
+      <pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger - %msg%n</pattern>
+    </layout>
+  </appender>
+
+  <!-- Root Loggerの設定：すべてのロガー（ログ出力処理）の親となる最上位のロガー。
+       個別にロガーを作らない場合は、このロガーの設定でログ出力する -->
+  <root level="INFO">
+    <!-- 使用するAppenderを参照（FILEとEMAILの両方を使用） -->
+    <appender-ref ref="FILE"/> <!--ファイル出力-->
+    <appender-ref ref="EMAIL"/> <!--メール出力-->
+  </root>
+  <!-- 特定のJavaのパッケージのみログ出力の設定を変える場合は、個別でロガーを作成 -->
+</configuration>
